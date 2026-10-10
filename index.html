@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>除法練習｜Iu Shan · 李文偉老師</title>
+<style>
+
+:root {
+  --chu: #E53935;
+  --sing: #FDD835;
+  --gaam: #1E88E5;
+  --laai: #43A047;
+  --card: #ffffff;
+  --ink: #1a237e;
+  --muted: #5c6bc0;
+  --grid-line: #b7d0e8;
+  --grid-bg: #f7fbff;
+  --cell: 48px;
+  --ok: #2e7d32;
+  --bad: #c62828;
+  --shadow: 0 8px 24px rgba(26,35,126,.08);
+  --radius: 16px;
+  --font: "Noto Sans CJK TC", "Noto Sans CJK HK", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --mono: "Noto Sans Mono CJK TC", "Noto Sans Mono CJK HK", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; min-height: 100%; }
+body {
+  font-family: var(--font);
+  background: linear-gradient(165deg, #e3f2fd 0%, #f3e5f5 45%, #e8f5e9 100%);
+  color: var(--ink);
+  line-height: 1.45;
+}
+.app { max-width: 980px; margin: 0 auto; padding: 16px 14px 40px; }
+.topbar {
+  display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center;
+  justify-content: space-between; margin-bottom: 14px;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.badge {
+  font-size: 12px; font-weight: 700; letter-spacing: .04em;
+  background: #3949ab; color: #fff; border-radius: 999px; padding: 4px 10px;
+}
+.badge-teacher {
+  background: #00897b;
+}
+h1 { margin: 0; font-size: clamp(1.25rem, 3.5vw, 1.75rem); font-weight: 800; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+.stat-pill {
+  background: var(--card); border-radius: 999px; padding: 4px 12px;
+  box-shadow: var(--shadow); color: var(--ink); font-weight: 600;
+}
+.icon-btn {
+  border: none; background: var(--card); width: 40px; height: 40px;
+  border-radius: 50%; box-shadow: var(--shadow); cursor: pointer;
+  font-size: 18px; display: grid; place-items: center;
+}
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+.diffs { display: flex; background: var(--card); border-radius: 999px; padding: 4px; box-shadow: var(--shadow); }
+.diff-btn {
+  border: none; background: transparent; padding: 8px 14px; border-radius: 999px;
+  font-family: inherit; font-weight: 700; font-size: 14px; color: var(--muted); cursor: pointer;
+}
+.diff-btn.active { background: #3949ab; color: #fff; }
+.btn {
+  border: none; border-radius: 12px; padding: 10px 16px; font-family: inherit;
+  font-weight: 700; font-size: 15px; cursor: pointer; box-shadow: var(--shadow);
+}
+.btn-primary { background: #3949ab; color: #fff; }
+.btn-ghost { background: var(--card); color: var(--ink); }
+.layout { display: grid; gap: 14px; grid-template-columns: 1fr; }
+@media (min-width: 860px) {
+  .layout { grid-template-columns: 1.35fr .9fr; align-items: start; }
+}
+.card {
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 14px 14px 16px;
+}
+.card h2 { margin: 0 0 10px; font-size: 1rem; }
+.problem-line {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline;
+  margin-bottom: 10px; font-size: 1.15rem; font-weight: 700;
+}
+.problem-line .eq { color: var(--muted); font-weight: 600; font-size: .95rem; }
+
+.grid-scroll {
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  border-radius: 12px; border: 2px solid #90caf9;
+  background: #e8eef5;
+  padding: 10px 14px 12px;
+  display: flex; justify-content: center;
+}
+.grid-paper {
+  display: inline-block; width: max-content;
+  background: transparent;
+  border-radius: 2px;
+}
+.grid-stage {
+  position: relative;
+  display: inline-block;
+  width: calc(var(--cols, 4) * var(--cell));
+  height: calc(var(--rows, 6) * var(--cell));
+  background-color: #fff;
+}
+.grid-stage.with-sheet {
+  /* sheet image provides grey grid + 厂 bracket + bars */
+  box-shadow: 0 0 0 1px #cfd8dc;
+}
+.grid-stage.with-css-grid {
+  background-color: #fafafa;
+}
+.grid-rows {
+  display: grid;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+.cell {
+  width: var(--cell); height: var(--cell);
+  display: grid; place-items: center;
+  font-family: var(--mono);
+  font-size: calc(var(--cell) * 0.52);
+  font-weight: 700;
+  color: var(--ink);
+  position: relative;
+  user-select: none;
+  line-height: 1;
+  background: transparent;
+}
+/* CSS-grid fallback (extended problems): draw grey cells */
+.with-css-grid .cell {
+  border-right: 1px solid #b0bec5;
+  border-bottom: 1px solid #b0bec5;
+  background: #fff;
+}
+.with-css-grid .grid-rows {
+  border-top: 1px solid #b0bec5;
+  border-left: 1px solid #b0bec5;
+}
+/* Sheet mode: no cell borders (art has them) */
+.cell.on-sheet {
+  border: none;
+  background: transparent;
+}
+.cell.empty { color: transparent; }
+.cell.divisor { color: #111; }
+.cell.quotient { color: #6a1b9a; }
+.cell.dividend { color: #111; }
+.cell.product { color: #e65100; }
+.cell.remainder { color: #1565c0; }
+.cell.bring { color: #2e7d32; font-weight: 800; }
+.cell.placeholder { color: #90a4ae; font-weight: 600; }
+.cell.blank { color: transparent; }
+.cell.col-active {
+  background: rgba(96, 125, 139, 0.22);
+}
+.cell.col-active.on-sheet {
+  background: rgba(96, 125, 139, 0.22);
+}
+.cell.active-glow {
+  outline: 3px solid currentColor;
+  outline-offset: -3px;
+  border-radius: 4px;
+  z-index: 3;
+  animation: pulse 1.2s ease-in-out infinite;
+  background: rgba(255,255,255,.75);
+}
+/* Answer/quotient cell being filled: keep column gray (override active-glow white) */
+.cell.col-active.active-glow,
+.cell.col-active.active-chu,
+.cell.col-active.active-sing,
+.cell.col-active.active-gaam,
+.cell.col-active.active-laai {
+  background: rgba(96, 125, 139, 0.32);
+}
+.cell.active-chu { color: var(--chu); outline-color: var(--chu); }
+.cell.active-sing { color: #f9a825; outline-color: #fbc02d; background: rgba(253,216,53,.35); }
+.cell.active-gaam { color: var(--gaam); outline-color: var(--gaam); }
+.cell.active-laai { color: var(--laai); outline-color: var(--laai); background: rgba(67,160,71,.18); }
+@keyframes pulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.08); }
+}
+.bracket-overlay {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+  max-width: none;
+  object-fit: fill;
+}
+.extra-bar {
+  position: absolute;
+  height: 4px;
+  background: #111;
+  border-radius: 1px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.input-panel { display: flex; flex-direction: column; gap: 10px; }
+.input-label {
+  font-weight: 800; font-size: 1.25rem; display: flex; align-items: center; gap: 8px;
+}
+.input-label .tag {
+  display: inline-block; min-width: 2em; text-align: center;
+  border-radius: 8px; padding: 2px 8px; color: #fff; font-size: 14px;
+}
+.tag.chu { background: var(--chu); }
+.tag.sing { background: var(--sing); color: #333; }
+.tag.gaam { background: var(--gaam); }
+.tag.laai { background: var(--laai); }
+.tag.done { background: #78909c; }
+.answer-display {
+  min-height: 56px; font-size: 1.8rem; font-weight: 800;
+  font-family: var(--mono); text-align: center; padding: 12px;
+  border-radius: 12px; border: 3px solid #cfd8dc;
+  background: #fff; display: grid; place-items: center;
+  letter-spacing: 0.04em;
+}
+.answer-display.is-blank { color: #90a4ae; }
+.answer-display.disabled { opacity: .55; background: #f5f5f5; }
+.answer-display.border-chu { border-color: var(--chu); }
+.answer-display.border-sing { border-color: var(--sing); }
+.answer-display.border-gaam { border-color: var(--gaam); }
+.answer-display.border-laai { border-color: var(--laai); }
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 4px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.keypad button {
+  appearance: none; border: 2px solid #c5cae9; background: #fff;
+  border-radius: 14px; min-height: 56px;
+  font-family: inherit; font-size: 1.55rem; font-weight: 800;
+  color: var(--ink); cursor: pointer;
+  box-shadow: 0 3px 0 #9fa8da;
+  touch-action: manipulation;
+}
+.keypad button:active { transform: translateY(2px); box-shadow: 0 1px 0 #9fa8da; }
+.keypad button:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+.keypad button.key-blank {
+  background: #eceff1; color: #546e7a; border-color: #b0bec5; box-shadow: 0 3px 0 #90a4ae;
+  font-size: 1.7rem;
+}
+.keypad button.key-del {
+  background: #ffebee; color: #c62828; border-color: #ef9a9a; box-shadow: 0 3px 0 #e57373;
+  font-size: 1.15rem;
+}
+.keypad button.key-wide { grid-column: span 1; }
+@media (max-width: 480px) {
+  .keypad button { min-height: 52px; font-size: 1.4rem; }
+}
+.hint-box {
+  min-height: 0; border-radius: 12px; padding: 10px 12px;
+  background: #fff8e1; border: 1px solid #ffe082; font-size: 15px;
+}
+.hint-box[hidden] { display: none !important; }
+.hint-box.ok { background: #e8f5e9; border-color: #a5d6a7; color: var(--ok); }
+.hint-box.bad { background: #ffebee; border-color: #ef9a9a; color: var(--bad); }
+.hint-box.help { background: #e3f2fd; border-color: #90caf9; color: #0d47a1; }
+.hint-box.idle { background: #f5f5f5; border-color: #e0e0e0; color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-confirm { background: #00897b; color: #fff; }
+.btn-clear { background: #eceff1; color: #37474f; }
+.btn-help { background: #fb8c00; color: #fff; }
+.complete-banner {
+  display: none; margin-top: 10px; padding: 14px; border-radius: 12px;
+  background: linear-gradient(135deg, #e8f5e9, #e3f2fd); border: 2px solid #81c784;
+  text-align: center;
+}
+.complete-banner.show { display: block; }
+.complete-banner .big { font-size: 1.35rem; font-weight: 800; margin-bottom: 6px; }
+.complete-banner .sub { color: var(--muted); margin-bottom: 10px; }
+@media (max-width: 480px) {
+  :root { --cell: 40px; }
+  .diff-btn { padding: 8px 10px; font-size: 13px; }
+}
+
+</style>
+</head>
+<body>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge">Iu Shan</span>
+      <span class="badge badge-teacher">李文偉老師</span>
+      <h1>除法練習</h1>
+    </div>
+    <div class="stats">
+      <span class="stat-pill" id="statCorrect">答對 0 題</span>
+      <span class="stat-pill" id="statHelp">幫助 0 次</span>
+      <button type="button" class="icon-btn" id="muteBtn" title="音效開關" aria-label="音效開關">🔊</button>
+    </div>
+  </header>
+
+  <div id="bootError" hidden style="margin:8px 12px;padding:10px 12px;border-radius:10px;background:#ffebee;color:#b71c1c;font-weight:700;font-size:14px;"></div>
+  <div class="toolbar">
+    <div class="diffs" role="tablist" aria-label="難度">
+      <button type="button" class="diff-btn active" data-diff="basic" role="tab" aria-selected="true">基礎</button>
+      <button type="button" class="diff-btn" data-diff="advanced" role="tab">進階</button>
+      <button type="button" class="diff-btn" data-diff="expert" role="tab">高級</button>
+    </div>
+    <button type="button" class="btn btn-primary" id="newBtn">新題</button>
+    <button type="button" class="btn btn-ghost" id="demoBtn" title="自動示範">換一題</button>
+  </div>
+
+  <div class="layout">
+    <section class="card" aria-label="直式工作區">
+      <div class="problem-line">
+        <span id="problemText">— ÷ — = ?</span>
+        <span class="eq" id="progressText"></span>
+      </div>
+      <div class="grid-scroll">
+        <div class="grid-paper" id="gridPaper" aria-label="格仔紙直式除法"></div>
+      </div>
+      <div class="complete-banner" id="completeBanner">
+        <div class="big" id="completeTitle">完成！</div>
+        <div class="sub" id="completeSub"></div>
+        <button type="button" class="btn btn-primary" id="againBtn">再來一題</button>
+      </div>
+    </section>
+
+    <section class="card" aria-label="步驟輸入">
+      <h2>依序輸入</h2>
+      <div class="input-panel">
+        <div class="input-label" id="inputLabel">
+          <span class="tag chu" id="stepTag">除</span>
+          <span id="stepPrompt"></span>
+        </div>
+        <div id="answerDisplay" class="answer-display border-chu is-blank" aria-live="polite">×</div>
+        <div class="keypad" id="keypad" role="group" aria-label="數字鍵盤">
+          <button type="button" data-key="1">1</button>
+          <button type="button" data-key="2">2</button>
+          <button type="button" data-key="3">3</button>
+          <button type="button" data-key="4">4</button>
+          <button type="button" data-key="5">5</button>
+          <button type="button" data-key="6">6</button>
+          <button type="button" data-key="7">7</button>
+          <button type="button" data-key="8">8</button>
+          <button type="button" data-key="9">9</button>
+          <button type="button" data-key="blank" class="key-blank" title="空白（沒有數字）">×</button>
+          <button type="button" data-key="0">0</button>
+          <button type="button" data-key="del" class="key-del" title="刪除">刪除</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-confirm" id="confirmBtn">確認</button>
+          <button type="button" class="btn btn-help" id="helpBtn">幫助</button>
+        </div>
+        <div class="hint-box idle" id="feedback" role="status" hidden></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+window.__CHU_ASSETS = {
+  sheet: "data:image/png;base64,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",
+  symbol: "data:image/png;base64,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",
+  cell: "",
+  sheetMeta: { w: 1520, h: 2240, ox: 44, oy: 43, cell: 360, cols: 4, rows: 6,
+    vbar: 404, vinculum: 403, bar1: 1123, bar2: 1843 },
+  symbolMeta: { w: 1200, h: 1485, vbar: 100,
+    vinculum: 22, bar1: 742, bar2: 1462, cell: 360 }
+};
+
+</script>
+<script>
+/**
+ * 除乘減拉 — core logic (question generation, step traces, validation, help)
+ * Pure ES module; also attachable to globalThis for browser tests.
+ */
+
+const COLORS = {
+  chu: '#E53935',
+  sing: '#FDD835',
+  gaam: '#1E88E5',
+  laai: '#43A047',
+};
+
+const STEP_LABELS = {
+  chu: '除',
+  sing: '乘',
+  gaam: '減',
+  laai: '拉',
+};
+
+function randInt(lo, hi) {
+  return lo + Math.floor(Math.random() * (hi - lo + 1));
+}
+
+function pick(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+/**
+ * Build the full step trace for long division (HK 除乘減拉).
+ * Returns { dividend, divisor, quotient, remainder, quotientDigits, steps, initialPartial, initialDigitsUsed }
+ * steps: array of { type, expected, ... }
+ */
+function buildTrace(dividend, divisor) {
+  if (!Number.isInteger(dividend) || !Number.isInteger(divisor) || divisor < 1) {
+    throw new Error('invalid dividend/divisor');
+  }
+  const digits = String(dividend).split('').map(Number);
+  const steps = [];
+  // Always start from the leftmost digit (one place at a time).
+  // If that partial < divisor, 除 expects blank/× (quotient digit 0); auto-expand to next place (no student 拉).
+  let pos = 0;
+  let partial = digits[pos];
+  pos = 1;
+  const initialPartial = partial;
+  const initialDigitsUsed = 1;
+
+  const quotientDigits = [];
+
+  while (true) {
+    const qDigit = Math.floor(partial / divisor);
+    const quotientIndex = quotientDigits.length;
+    quotientDigits.push(qDigit);
+
+    const product = qDigit * divisor;
+    const rem = partial - product;
+    // Skip trivial 乘/減 when quotient digit is 0 (leading × OR middle zero → chu0 then 拉)
+    const skipSingGaam = qDigit === 0;
+
+    steps.push({
+      type: 'chu',
+      partial,
+      expected: qDigit,
+      divisor,
+      quotientIndex,
+      skipSingGaam,
+    });
+
+    if (!skipSingGaam) {
+      steps.push({
+        type: 'sing',
+        expected: product,
+        qDigit,
+        divisor,
+        partial,
+      });
+      steps.push({
+        type: 'gaam',
+        expected: rem,
+        partial,
+        product,
+      });
+    }
+
+    if (pos >= digits.length) {
+      break;
+    }
+
+    const digit = digits[pos];
+    const newPartial = rem * 10 + digit;
+    // Leading × (quotient digits so far all 0): expand partial in place —
+    // no student 拉, no green bring of the blank hundreds rem; jump to next 除.
+    const leadingZerosOnly = quotientDigits.every((d) => d === 0);
+    if (skipSingGaam && leadingZerosOnly) {
+      pos++;
+      partial = newPartial;
+      continue;
+    }
+    // rem 0 and next digit 0 (e.g. 80÷4): do NOT 拉 the 0 — jump to units 除
+    if (rem === 0 && digit === 0) {
+      pos++;
+      partial = newPartial;
+      continue;
+    }
+
+    steps.push({
+      type: 'laai',
+      expected: digit,
+      digitIndex: pos,
+      fromRemainder: rem,
+      newPartial,
+    });
+    pos++;
+    partial = newPartial;
+  }
+
+  const quotient = Number(quotientDigits.join(''));
+  // Final remainder: last explicit 減, or rem after a trailing/only skipped zero-digit 除
+  let finalRemainder = 0;
+  const lastGaam = [...steps].reverse().find((s) => s.type === 'gaam');
+  if (lastGaam) {
+    finalRemainder = lastGaam.expected;
+  } else {
+    finalRemainder = dividend % divisor;
+  }
+  const lastChu = [...steps].reverse().find((s) => s.type === 'chu');
+  if (lastChu && lastChu.skipSingGaam && pos >= digits.length) {
+    finalRemainder = lastChu.partial - lastChu.expected * lastChu.divisor;
+  }
+
+  return {
+    dividend,
+    divisor,
+    quotient,
+    remainder: finalRemainder,
+    quotientDigits,
+    steps,
+    initialPartial,
+    initialDigitsUsed,
+  };
+}
+
+/** Count how many 拉 steps and how many chu steps with 0 */
+function traceStats(trace) {
+  const laai = trace.steps.filter((s) => s.type === 'laai').length;
+  const zeroChu = trace.steps.filter((s) => s.type === 'chu' && s.expected === 0).length;
+  const cycles = trace.steps.filter((s) => s.type === 'chu').length;
+  return { laai, zeroChu, cycles, hasMiddleZero: zeroChu > 0 && trace.quotientDigits.slice(0, -1).includes(0), hasTrailingZero: trace.quotientDigits[trace.quotientDigits.length - 1] === 0 };
+}
+
+function isValidBasic(trace) {
+  // 2-digit dividend, 1-digit divisor 2-9, multi-place quotient (≥2 除)
+  // (拉 may be skipped when rem=0 and next digit is 0, e.g. 80÷8)
+  if (trace.dividend < 10 || trace.dividend > 99) return false;
+  if (trace.divisor < 2 || trace.divisor > 9) return false;
+  const st = traceStats(trace);
+  return st.cycles >= 2 || st.laai >= 1;
+}
+
+function isValidAdvanced(trace) {
+  if (trace.dividend < 100 || trace.dividend > 999) return false;
+  if (trace.divisor < 2 || trace.divisor > 9) return false;
+  const st = traceStats(trace);
+  return st.cycles >= 2;
+}
+
+function isValidExpert(trace) {
+  if (trace.dividend < 100 || trace.dividend > 999) return false;
+  if (trace.divisor < 2 || trace.divisor > 9) return false;
+  const st = traceStats(trace);
+  // Must have at least one zero quotient digit in a meaningful place
+  return st.zeroChu >= 1 || trace.quotientDigits.includes(0);
+}
+
+/**
+ * Construct expert (高級) questions with zeros in quotient.
+ */
+function generateExpertQuestion(rng = Math.random) {
+  const R = (lo, hi) => lo + Math.floor(rng() * (hi - lo + 1));
+  const P = (arr) => arr[Math.floor(rng() * arr.length)];
+
+  for (let attempt = 0; attempt < 200; attempt++) {
+    const divisor = R(2, 9);
+    const pattern = P(['middle0', 'trailing0', 'middle0_3', 'trailing0_2']);
+
+    let quotient;
+    if (pattern === 'middle0' || pattern === 'middle0_3') {
+      // a0b — 3-digit quotient with middle 0
+      const a = R(1, 9);
+      const b = R(1, 9);
+      quotient = a * 100 + b; // e.g. 203
+    } else if (pattern === 'trailing0') {
+      // ab0 or a0
+      if (rng() < 0.5) {
+        const a = R(1, 9);
+        quotient = a * 10; // e.g. 80
+      } else {
+        const a = R(1, 9);
+        const b = R(1, 9);
+        quotient = a * 100 + b * 10; // e.g. 230
+      }
+    } else {
+      // 2-digit with trailing 0 already covered; fallback middle
+      const a = R(1, 9);
+      const b = R(1, 9);
+      quotient = a * 100 + b;
+    }
+
+    const wantRemainder = rng() < 0.35;
+    const remainder = wantRemainder ? R(1, divisor - 1) : 0;
+    const dividend = quotient * divisor + remainder;
+
+    // 高級: 3-digit dividends only (never 4-digit)
+    if (dividend < 100 || dividend > 999) continue;
+
+    const trace = buildTrace(dividend, divisor);
+    if (trace.quotient !== quotient) continue; // safety
+    if (!isValidExpert(trace)) continue;
+    // Ensure zero appears in quotient digits
+    if (!trace.quotientDigits.includes(0)) continue;
+
+    return { ...trace, difficulty: 'expert', pattern };
+  }
+
+  // Deterministic fallback
+  const fallback = buildTrace(812, 4); // 203
+  return { ...fallback, difficulty: 'expert', pattern: 'fallback' };
+}
+
+function generateBasicQuestion(rng = Math.random) {
+  const R = (lo, hi) => lo + Math.floor(rng() * (hi - lo + 1));
+  for (let attempt = 0; attempt < 300; attempt++) {
+    const divisor = R(2, 9);
+    // Need quotient >= 10 so at least one 拉: dividend >= divisor*10
+    const qMin = 10;
+    const qMax = Math.floor(99 / divisor);
+    if (qMax < qMin) continue;
+    const quotient = R(qMin, qMax);
+    const wantRemainder = rng() < 0.45;
+    const remainder = wantRemainder ? R(1, divisor - 1) : 0;
+    const dividend = quotient * divisor + remainder;
+    if (dividend < 10 || dividend > 99) continue;
+    const trace = buildTrace(dividend, divisor);
+    if (!isValidBasic(trace)) continue;
+    return { ...trace, difficulty: 'basic' };
+  }
+  const fb = buildTrace(84, 4);
+  return { ...fb, difficulty: 'basic' };
+}
+
+function generateAdvancedQuestion(rng = Math.random) {
+  const R = (lo, hi) => lo + Math.floor(rng() * (hi - lo + 1));
+  for (let attempt = 0; attempt < 300; attempt++) {
+    const divisor = R(2, 9);
+    const qMin = 12; // at least 2 cycles comfortably
+    const qMax = Math.floor(999 / divisor);
+    if (qMax < qMin) continue;
+    const quotient = R(qMin, qMax);
+    // Avoid accidental zeros for 進階 (zeros belong to 高級); allow rare ones
+    if (String(quotient).includes('0') && rng() < 0.85) continue;
+    const wantRemainder = rng() < 0.4;
+    const remainder = wantRemainder ? R(1, divisor - 1) : 0;
+    const dividend = quotient * divisor + remainder;
+    if (dividend < 100 || dividend > 999) continue;
+    const trace = buildTrace(dividend, divisor);
+    if (!isValidAdvanced(trace)) continue;
+    return { ...trace, difficulty: 'advanced' };
+  }
+  const fb = buildTrace(648, 6);
+  return { ...fb, difficulty: 'advanced' };
+}
+
+function generateQuestion(difficulty, rng = Math.random) {
+  if (difficulty === 'basic' || difficulty === '基礎') return generateBasicQuestion(rng);
+  if (difficulty === 'advanced' || difficulty === '進階') return generateAdvancedQuestion(rng);
+  if (difficulty === 'expert' || difficulty === '高級') return generateExpertQuestion(rng);
+  throw new Error('unknown difficulty: ' + difficulty);
+}
+
+/**
+ * Validate student input for the current step.
+ * value: number or string
+ */
+function validateStep(step, value) {
+  const raw = typeof value === 'string' ? value.trim() : value;
+  const isBlankToken = raw === '' || raw === null || raw === undefined || raw === '×' || raw === 'x' || raw === 'X';
+  // Blank allowed for 減 when remainder is 0 (shown as × on the grid)
+  if (isBlankToken) {
+    if (step.type === 'gaam' && step.expected === 0) {
+      return { ok: true, feedback: '減得正確！' };
+    }
+    // Leading / place-value 除 when partial < divisor → blank/×
+    if (step.type === 'chu' && step.expected === 0) {
+      return { ok: true, feedback: '答對了！繼續下一步。' };
+    }
+    return { ok: false, code: 'empty', feedback: '請先輸入數字。' };
+  }
+  const n = typeof raw === 'number' ? raw : Number(raw);
+  if (!Number.isFinite(n) || !Number.isInteger(n) || n < 0) {
+    return { ok: false, code: 'invalid', feedback: '請輸入非負整數。' };
+  }
+
+  if (step.type === 'chu') {
+    if (n > 9) {
+      return { ok: false, code: 'range', feedback: '商的每一位只能是 0 至 9。' };
+    }
+    if (n === step.expected) {
+      return { ok: true, feedback: '答對了！繼續下一步。' };
+    }
+    // Too big: either n > expected, or n * divisor > partial
+    if (n * step.divisor > step.partial || n > step.expected) {
+      return { ok: false, code: 'too_big', feedback: '估大咗，試細啲。' };
+    }
+    return { ok: false, code: 'too_small', feedback: '睇下可唔可以再大啲。' };
+  }
+
+  if (step.type === 'sing') {
+    if (n === step.expected) {
+      return { ok: true, feedback: '乘得正確！' };
+    }
+    return {
+      ok: false,
+      code: 'wrong',
+      feedback: `再計一次：${step.qDigit} × ${step.divisor} = ？`,
+    };
+  }
+
+  if (step.type === 'gaam') {
+    if (n === step.expected) {
+      return { ok: true, feedback: '減得正確！' };
+    }
+    if (n < 0 || (step.partial - step.product < 0)) {
+      return { ok: false, code: 'negative', feedback: '差不可以是負數，檢查一下商是否估大了。' };
+    }
+    return {
+      ok: false,
+      code: 'wrong',
+      feedback: `再計一次：${step.partial} − ${step.product} = ？`,
+    };
+  }
+
+  if (step.type === 'laai') {
+    if (n === step.expected) {
+      return { ok: true, feedback: '拉對了！' };
+    }
+    return {
+      ok: false,
+      code: 'wrong',
+      feedback: '請把被除數下一個未用過的數字拉下來。',
+    };
+  }
+
+  return { ok: false, code: 'unknown', feedback: '未知步驟。' };
+}
+
+/**
+ * Single help action: return a short equation for the current step + the answer to auto-fill.
+ * No strategy / range coaching — just the算式.
+ */
+function getStepEquation(step) {
+  // Show the算式 with ? — never reveal the result; student enters themselves.
+  if (step.type === 'chu') {
+    // Estimate quotient digit: divisor × ? closest but not greater than partial
+    return { equation: `${step.divisor} × ? 最接近但不大於 ${step.partial}`, answer: null };
+  }
+  if (step.type === 'sing') {
+    return { equation: `${step.qDigit} × ${step.divisor} = ?`, answer: null };
+  }
+  if (step.type === 'gaam') {
+    return { equation: `${step.partial} − ${step.product} = ?`, answer: null };
+  }
+  if (step.type === 'laai') {
+    return { equation: `拉下 ${step.expected} → ?`, answer: null };
+  }
+  return { equation: '?', answer: null };
+}
+
+/** @deprecated use getStepEquation — kept as alias for older tests */
+function getHelp(step, level, difficulty = 'basic') {
+  const eq = getStepEquation(step);
+  return { level: 1, text: eq.equation, answer: null, requireRetype: false };
+}
+
+/** Quotient digit range hint helpers for tests */
+function assertTraceConsistent(trace) {
+  const rebuilt = Math.floor(trace.dividend / trace.divisor);
+  const rem = trace.dividend % trace.divisor;
+  if (trace.quotient !== rebuilt) return `quotient mismatch: ${trace.quotient} vs ${rebuilt}`;
+  if (trace.remainder !== rem) return `remainder mismatch: ${trace.remainder} vs ${rem}`;
+  // Walk steps
+  let sawChu = 0;
+  for (const s of trace.steps) {
+    if (s.type === 'chu') {
+      if (s.expected !== Math.floor(s.partial / s.divisor)) return `chu bad at partial ${s.partial}`;
+      if (s.expected < 0 || s.expected > 9) return `chu out of range`;
+      sawChu++;
+    }
+    if (s.type === 'sing') {
+      if (s.expected !== s.qDigit * s.divisor) return `sing bad`;
+    }
+    if (s.type === 'gaam') {
+      if (s.expected !== s.partial - s.product) return `gaam bad`;
+      if (s.expected < 0) return `gaam negative`;
+    }
+  }
+  if (sawChu !== trace.quotientDigits.length) return `chu count != quotient digits`;
+  return null;
+}
+
+const ChuCore = {
+  COLORS, STEP_LABELS, buildTrace, traceStats,
+  generateQuestion, generateBasicQuestion, generateAdvancedQuestion, generateExpertQuestion,
+  validateStep, getStepEquation, getHelp, assertTraceConsistent,
+};
+globalThis.ChuCore = ChuCore;
+
+</script>
+<script>
+/* global ChuCore */
+(function () {
+  'use strict';
+
+  const ASSETS = window.__CHU_ASSETS || {};
+
+  const state = {
+    difficulty: 'basic',
+    question: null,
+    stepIndex: 0,
+    sessionCorrect: 0,
+    sessionHelp: 0,
+    muted: false,
+    completed: false,
+    revealedAnswer: null,
+    demoRunning: false,
+    entry: '', // keypad buffer; '' = blank
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    grid: $('gridPaper'),
+    problem: $('problemText'),
+    progress: $('progressText'),
+    display: $('answerDisplay'),
+    keypad: $('keypad'),
+    feedback: $('feedback'),
+    stepTag: $('stepTag'),
+    stepPrompt: $('stepPrompt'),
+    complete: $('completeBanner'),
+    completeTitle: $('completeTitle'),
+    completeSub: $('completeSub'),
+    statCorrect: $('statCorrect'),
+    statHelp: $('statHelp'),
+    muteBtn: $('muteBtn'),
+  };
+
+  let audioCtx = null;
+  /** Create / resume AudioContext — browsers start it suspended until a user gesture. */
+  function ensureAudio() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(function () {});
+      }
+      return audioCtx;
+    } catch (_) {
+      return null;
+    }
+  }
+  function beep(ok) {
+    if (state.muted) return;
+    try {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const play = function () {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.frequency.value = ok ? 880 : 220;
+        o.type = ok ? 'sine' : 'square';
+        const peak = 0.22;
+        const t0 = ctx.currentTime;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(peak, t0 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
+        o.start(t0);
+        o.stop(t0 + 0.2);
+      };
+      if (ctx.state === 'running') {
+        play();
+      } else {
+        ctx.resume().then(play).catch(function () {});
+      }
+    } catch (_) {}
+  }
+
+
+  function indexOfChu(q, quotientIndex) {
+    let seen = 0;
+    for (let i = 0; i < q.steps.length; i++) {
+      if (q.steps[i].type === 'chu') {
+        if (seen === quotientIndex) return i;
+        seen++;
+      }
+    }
+    return -1;
+  }
+
+  /**
+   * Fixed worksheet layout matching 大畫家 4×6 sheet:
+   *   row0 quotient | row1 divisor+dividend
+   *   rem=0 拉 on remRow (one down); middle chu0→laai: no blue rem, green 拉 beside prior green
+   *   Art bars sit between product/rem (boundaries 3 & 5 for first two cycles).
+   *   col0 = divisor; col1.. = dividend/work. Min 4 cols (pad right).
+   */
+  function buildGridModel(q, stepIndex) {
+    const digits = String(q.dividend).split('').map(Number);
+    const n = digits.length;
+    const colD = 1; // first dividend col (right of bracket)
+    const minCols = 4;
+    const cols = Math.max(minCols, colD + n);
+    const emptyRow = () => Array.from({ length: cols }, () => ({ text: '', kind: 'empty' }));
+
+    // Count cycles (= number of chu steps)
+    const chuCount = q.steps.filter((s) => s.type === 'chu').length;
+    const rowCount = Math.max(6, 2 + chuCount * 2);
+    const rows = Array.from({ length: rowCount }, () => emptyRow());
+
+    // Quotient row 0 — one digit per dividend place from the left (initialDigitsUsed=1)
+    const firstQCol = colD + q.initialDigitsUsed - 1;
+    for (let qi = 0; qi < q.quotientDigits.length; qi++) {
+      const c = firstQCol + qi;
+      if (c < colD || c >= cols) continue;
+      const chuStepIdx = indexOfChu(q, qi);
+      if (stepIndex > chuStepIdx) {
+        const d = q.quotientDigits[qi];
+        // Leading zero quotient digits → blank (× in keypad); later zeros stay "0"
+        const leadingZ = q.quotientDigits.slice(0, qi + 1).every((x) => x === 0);
+        rows[0][c] = leadingZ
+          ? { text: '', kind: 'blank' }
+          : { text: String(d), kind: 'quotient' };
+      } else if (stepIndex === chuStepIdx) {
+        rows[0][c] = { text: '?', kind: 'placeholder', active: 'chu' };
+      }
+    }
+
+    // Dividend row 1
+    rows[1][0] = { text: String(q.divisor), kind: 'divisor' };
+    for (let i = 0; i < n; i++) {
+      rows[1][colD + i] = { text: String(digits[i]), kind: 'dividend' };
+    }
+
+    // Working cycles — steps may be chu[+sing+gaam][+laai]; qDigit 0 skips sing/gaam
+    // rem=0 拉 one row down; middle chu0→laai reuses that remRow (green beside green, no blue rem)
+    let partialStart = colD;
+    let partialEnd = colD + q.initialDigitsUsed - 1;
+    let si = 0;
+    let workRow = 2;
+
+    function placeRemDigit(row, col, value) {
+      // Remainder 0 → empty cell (not × glyph); nonzero as digit
+      if (value === 0) {
+        rows[row][col] = { text: '', kind: 'blank' };
+      } else {
+        rows[row][col] = { text: String(value), kind: 'remainder' };
+      }
+    }
+
+    while (si < q.steps.length) {
+      const chu = q.steps[si];
+      if (!chu || chu.type !== 'chu') break;
+
+      let j = si + 1;
+      let sing = null;
+      let gaam = null;
+      if (q.steps[j] && q.steps[j].type === 'sing') {
+        sing = q.steps[j++];
+        gaam = q.steps[j++];
+      }
+      const laai = (q.steps[j] && q.steps[j].type === 'laai') ? q.steps[j++] : null;
+      const nextSi = j;
+
+      // Normal cycle: product then rem. Middle/leading skip+拉: one row only.
+      const prodRow = workRow;
+      const remRow = sing ? workRow + 1 : workRow;
+      while (rows.length <= remRow) rows.push(emptyRow());
+
+      const showChu = stepIndex >= si;
+      if (!showChu) break;
+
+      const singIdx = sing ? si + 1 : -1;
+      const gaamIdx = gaam ? si + 2 : -1;
+      const laaiIdx = laai ? (sing ? si + 3 : si + 1) : -1;
+
+      // Product (skipped when chu.skipSingGaam)
+      if (sing) {
+        const showSing = stepIndex >= singIdx;
+        if (showSing) {
+          const prodStr = String(sing.expected);
+          const prodStart = partialEnd - prodStr.length + 1;
+          if (stepIndex > singIdx) {
+            for (let k = 0; k < prodStr.length; k++) {
+              const c = prodStart + k;
+              if (c >= 0 && c < cols) {
+                // product 0 → leave empty
+                const ch = prodStr[k];
+                rows[prodRow][c] = ch === '0' && sing.expected === 0
+                  ? { text: '', kind: 'blank' }
+                  : { text: ch, kind: 'product' };
+              }
+            }
+          } else {
+            for (let k = 0; k < prodStr.length; k++) {
+              const c = prodStart + k;
+              if (c >= 0 && c < cols) {
+                rows[prodRow][c] = { text: '?', kind: 'placeholder', active: 'sing' };
+              }
+            }
+          }
+        }
+      }
+
+      // Remainder + optional bring-down
+      if (gaam) {
+        const showGaam = stepIndex >= gaamIdx;
+        if (showGaam) {
+          if (stepIndex > gaamIdx) {
+            if (gaam.expected === 0) {
+              placeRemDigit(remRow, partialEnd, 0); // empty cell
+            } else {
+              const remStr = String(gaam.expected);
+              const remStart = partialEnd - remStr.length + 1;
+              for (let k = 0; k < remStr.length; k++) {
+                const c = remStart + k;
+                if (c >= 0 && c < cols) {
+                  rows[remRow][c] = { text: remStr[k], kind: 'remainder' };
+                }
+              }
+            }
+          } else {
+            rows[remRow][partialEnd] = { text: '?', kind: 'placeholder', active: 'gaam' };
+          }
+          if (laai) {
+            const bringCol = colD + laai.digitIndex;
+            // Rem 0: green 拉 one row DOWN (remRow), not packed on product row
+            const bringRow = remRow;
+            if (stepIndex > laaiIdx) {
+              rows[bringRow][bringCol] = { text: String(laai.expected), kind: 'bring' };
+            } else if (stepIndex === laaiIdx) {
+              rows[bringRow][bringCol] = { text: '?', kind: 'placeholder', active: 'laai' };
+            }
+          }
+        }
+      } else if (laai) {
+        // Middle zero (chu0→laai): do NOT show blue rem; green 拉 beside prior green bring
+        // (same remRow kept via workRow when previous rem was 0)
+        const showLaai = stepIndex >= laaiIdx;
+        if (showLaai || stepIndex > si) {
+          const bringCol = colD + laai.digitIndex;
+          const bringRow = remRow;
+          if (stepIndex > laaiIdx) {
+            rows[bringRow][bringCol] = { text: String(laai.expected), kind: 'bring' };
+          } else if (stepIndex === laaiIdx) {
+            rows[bringRow][bringCol] = { text: '?', kind: 'placeholder', active: 'laai' };
+          }
+        }
+      } else if (chu.skipSingGaam && stepIndex > si) {
+        // Trailing 除0 with nothing left — no product/rem rows to fill
+      }
+
+      if (laai) {
+        const bringCol = colD + laai.digitIndex;
+        const npLen = String(laai.newPartial).length;
+        partialEnd = bringCol;
+        partialStart = bringCol - npLen + 1;
+        si = nextSi;
+        const nextIsSkipChu = nextSi < q.steps.length
+          && q.steps[nextSi].type === 'chu'
+          && q.steps[nextSi].skipSingGaam;
+        // rem=0 then middle chu0→laai: keep remRow so next green 拉 sits beside green bring
+        if (gaam && gaam.expected === 0 && nextIsSkipChu) {
+          workRow = remRow;
+        } else {
+          workRow = remRow + 1;
+        }
+      } else if (
+        nextSi < q.steps.length &&
+        q.steps[nextSi].type === 'chu'
+      ) {
+        const nextChu = q.steps[nextSi];
+        if (chu.skipSingGaam) {
+          // Leading × auto-expand: next digit stays on dividend row; widen partial, same rows
+          const npLen = String(nextChu.partial).length;
+          partialEnd = colD + npLen - 1;
+          partialStart = partialEnd - npLen + 1;
+          si = nextSi;
+          // workRow unchanged — next 乘/減 reuse first working rows
+        } else {
+          // rem=0 + digit 0 skipped 拉: units 除 next; put units 乘 product 0
+          // beside first product (same prod row, next col)
+          const unitsCol = partialEnd + 1;
+          const unitsChuIdx = nextSi;
+          if (unitsCol < cols && stepIndex > unitsChuIdx) {
+            rows[prodRow][unitsCol] = { text: '0', kind: 'product' };
+          }
+          partialEnd = unitsCol;
+          partialStart = unitsCol;
+          si = nextSi;
+          workRow = remRow + 1;
+        }
+      } else {
+        si = nextSi;
+        break;
+      }
+    }
+
+    // Place-value column currently being calculated (gray highlight)
+    let activeCol = -1;
+    if (stepIndex < q.steps.length) {
+      const st = q.steps[stepIndex];
+      if (st.type === 'chu') activeCol = firstQCol + st.quotientIndex;
+      else if (st.type === 'sing' || st.type === 'gaam') {
+        for (let i = stepIndex - 1; i >= 0; i--) {
+          if (q.steps[i].type === 'chu') {
+            activeCol = firstQCol + q.steps[i].quotientIndex;
+            break;
+          }
+        }
+      } else if (st.type === 'laai') {
+        activeCol = colD + st.digitIndex;
+      }
+    }
+
+    return { rows, cols, colD, n, rowCount: rows.length, activeCol };
+  }
+
+  function renderGrid() {
+    const q = state.question;
+    if (!q) return;
+    const model = buildGridModel(q, state.stepIndex);
+    const ASSETS = window.__CHU_ASSETS || {};
+    const meta = ASSETS.sheetMeta || { ox: 80, oy: 80, cell: 200, cols: 4, rows: 6, w: 960, h: 1360 };
+    const sm = ASSETS.symbolMeta || { vbar: 153, vinculum: 153, cell: 200, w: 770, h: 977 };
+
+    const wrap = document.createElement('div');
+    wrap.className = 'grid-stage';
+    wrap.style.setProperty('--cols', String(model.cols));
+    wrap.style.setProperty('--rows', String(model.rows.length));
+
+    const useSheet = model.cols <= 4 && model.rows.length <= 6 && ASSETS.sheet;
+    if (useSheet) {
+      // Map sheet so the 4×6 cell area (ox,oy,cell) fills our CSS grid exactly
+      const scale = 'calc(var(--cell) / ' + meta.cell + ')';
+      wrap.classList.add('with-sheet');
+      wrap.style.backgroundImage = 'url("' + ASSETS.sheet + '")';
+      wrap.style.backgroundRepeat = 'no-repeat';
+      // bg size in CSS pixels: sheet * (cssCell/artCell)
+      wrap.style.backgroundSize = 'calc(' + meta.w + ' * var(--cell) / ' + meta.cell + ') calc(' + meta.h + ' * var(--cell) / ' + meta.cell + ')';
+      wrap.style.backgroundPosition = 'calc(-1 * ' + meta.ox + ' * var(--cell) / ' + meta.cell + ') calc(-1 * ' + meta.oy + ' * var(--cell) / ' + meta.cell + ')';
+    } else {
+      wrap.classList.add('with-css-grid');
+    }
+
+    const rowsEl = document.createElement('div');
+    rowsEl.className = 'grid-rows';
+    rowsEl.style.gridTemplateColumns = 'repeat(' + model.cols + ', var(--cell))';
+    rowsEl.style.gridTemplateRows = 'repeat(' + model.rows.length + ', var(--cell))';
+
+    model.rows.forEach((row, ri) => {
+      row.forEach((cell, ci) => {
+        const d = document.createElement('div');
+        const kinds = ['cell', cell.kind || 'empty'];
+        if (cell.active) kinds.push('active-glow', 'active-' + cell.active);
+        if (useSheet) kinds.push('on-sheet');
+        if (model.activeCol >= 0 && ci === model.activeCol) kinds.push('col-active');
+        d.className = kinds.join(' ');
+        d.textContent = cell.text === undefined ? '' : cell.text;
+        rowsEl.appendChild(d);
+      });
+    });
+    wrap.appendChild(rowsEl);
+
+    // Symbol overlay for extended grids (or always as fallback when no sheet)
+    if (!useSheet && ASSETS.symbol) {
+      const scale = 'calc(var(--cell) / ' + sm.cell + ')';
+      const bracket = document.createElement('img');
+      bracket.className = 'bracket-overlay';
+      bracket.alt = '';
+      bracket.draggable = false;
+      bracket.src = ASSETS.symbol;
+      // Place so vinculum at row boundary 1, vbar at col boundary 1
+      bracket.style.width = 'calc(' + sm.w + ' * var(--cell) / ' + sm.cell + ')';
+      bracket.style.height = 'calc(' + sm.h + ' * var(--cell) / ' + sm.cell + ')';
+      bracket.style.left = 'calc(var(--cell) - ' + sm.vbar + ' * var(--cell) / ' + sm.cell + ')';
+      bracket.style.top = 'calc(var(--cell) - ' + sm.vinculum + ' * var(--cell) / ' + sm.cell + ')';
+      wrap.appendChild(bracket);
+
+      // Extra subtraction bars for cycles beyond the two in the art (boundaries 7,9,...)
+      for (let b = 7; b < model.rows.length; b += 2) {
+        const bar = document.createElement('div');
+        bar.className = 'extra-bar';
+        bar.style.top = 'calc(' + b + ' * var(--cell) - 2px)';
+        bar.style.left = 'var(--cell)';
+        bar.style.width = 'calc((' + (model.cols - 1) + ') * var(--cell))';
+        wrap.appendChild(bar);
+      }
+    } else if (useSheet && model.rows.length > 6) {
+      // shouldn't happen when useSheet; kept for safety
+    }
+
+    // When sheet used but we somehow have more cols — shouldn't with useSheet gate
+
+    els.grid.innerHTML = '';
+    els.grid.appendChild(wrap);
+  }
+
+  function entryIsBlank() {
+    return state.entry === '' || state.entry === '×';
+  }
+
+  function setEntry(v) {
+    state.entry = v;
+    syncDisplay();
+  }
+
+  function syncDisplay() {
+    const step = currentStep();
+    const blank = entryIsBlank();
+    // Keypad display shows × for blank; grid cells stay empty (no × glyph)
+    els.display.textContent = blank ? '×' : state.entry;
+    els.display.classList.toggle('is-blank', blank);
+    // colour border by step
+    const types = ['chu', 'sing', 'gaam', 'laai'];
+    types.forEach((t) => els.display.classList.remove('border-' + t));
+    if (state.completed || !step) {
+      els.display.classList.add('disabled');
+    } else {
+      els.display.classList.remove('disabled');
+      els.display.classList.add('border-' + step.type);
+    }
+    // disable keypad when complete
+    if (els.keypad) {
+      els.keypad.querySelectorAll('button').forEach((b) => {
+        b.disabled = !!state.completed || state.demoRunning;
+      });
+    }
+  }
+
+  function pressKey(key) {
+    if (state.completed || state.demoRunning) return;
+    const step = currentStep();
+    if (!step) return;
+    if (key === 'del') {
+      if (state.entry === '×') setEntry('');
+      else setEntry(state.entry.slice(0, -1));
+      return;
+    }
+    if (key === 'blank') {
+      setEntry(''); // blank / empty cell — display shows ×
+      return;
+    }
+    // digit 0-9
+    if (!/^[0-9]$/.test(key)) return;
+    // single-digit steps: replace; multi-digit (sing/gaam): append up to 4
+    const single = step.type === 'chu' || step.type === 'laai';
+    if (single || entryIsBlank()) {
+      setEntry(key);
+    } else if (state.entry.length < 4) {
+      setEntry(state.entry + key);
+    }
+  }
+
+  function currentStep() {
+    return state.question ? state.question.steps[state.stepIndex] || null : null;
+  }
+
+  function setFeedback(text, mode) {
+    if (!text) {
+      els.feedback.hidden = true;
+      els.feedback.textContent = '';
+      els.feedback.className = 'hint-box idle';
+      return;
+    }
+    els.feedback.hidden = false;
+    els.feedback.textContent = text;
+    els.feedback.className = 'hint-box ' + (mode || 'idle');
+  }
+
+  function equationPrompt() {
+    const q = state.question;
+    if (!q) return '— ÷ — = ?';
+    if (state.completed) {
+      const rem = q.remainder === 0 ? '' : (' … ' + q.remainder);
+      return q.dividend + ' ÷ ' + q.divisor + ' = ' + q.quotient + rem;
+    }
+    return q.dividend + ' ÷ ' + q.divisor + ' = ?';
+  }
+
+  function updateStepChrome() {
+    const step = currentStep();
+    const q = state.question;
+
+    // Top workspace still shows the problem equation; beside 除/乘/減/拉 show NO equation
+    // (equation only appears when student presses 幫助)
+    if (!els.problem) els.problem = document.getElementById('problemText');
+    if (els.problem) els.problem.textContent = equationPrompt();
+    if (els.stepPrompt) els.stepPrompt.textContent = '';
+
+    if (state.completed || !step) {
+      els.stepTag.className = 'tag done';
+      els.stepTag.textContent = '完';
+      syncDisplay();
+      return;
+    }
+
+    els.stepTag.className = 'tag ' + step.type;
+    els.stepTag.textContent = ChuCore.STEP_LABELS[step.type];
+    syncDisplay();
+
+    const totalSteps = q.steps.length;
+    if (els.progress) {
+      els.progress.textContent = (state.stepIndex + 1) + '／' + totalSteps;
+    }
+  }
+
+  function renderAll() {
+    // Equation first so a generator/grid failure never leaves「— ÷ —」
+    try { updateStepChrome(); } catch (e) { console.error('updateStepChrome', e); }
+    try { renderGrid(); } catch (e) { console.error('renderGrid', e); }
+    if (els.statCorrect) els.statCorrect.textContent = '答對 ' + state.sessionCorrect + ' 題';
+    if (els.statHelp) els.statHelp.textContent = '幫助 ' + state.sessionHelp + ' 次';
+  }
+
+  function newQuestion(diff) {
+    if (diff) state.difficulty = diff;
+    try {
+      state.question = ChuCore.generateQuestion(state.difficulty);
+    } catch (e) {
+      console.error('generateQuestion failed', e);
+      state.question = ChuCore.buildTrace(84, 4);
+      state.question.difficulty = state.difficulty || 'basic';
+    }
+    if (!state.question || !state.question.steps || !state.question.steps.length) {
+      state.question = ChuCore.buildTrace(84, 4);
+      state.question.difficulty = state.difficulty || 'basic';
+    }
+    state.stepIndex = 0;
+    state.completed = false;
+    state.revealedAnswer = null;
+    state.demoRunning = false;
+    if (els.complete) els.complete.classList.remove('show');
+    setEntry('');
+    setFeedback('', 'idle');
+    renderAll();
+  }
+
+  function finishQuestion() {
+    state.completed = true;
+    state.sessionCorrect += 1;
+    const q = state.question;
+    // Horizontal eq: with rem → "79 ÷ 7 = 11 … 2"; exact → "…（除盡）" — never「餘數」
+    els.completeTitle.textContent = '完成！';
+    if (q.remainder === 0) {
+      els.completeSub.textContent = q.dividend + ' ÷ ' + q.divisor + ' = ' + q.quotient + '（除盡）';
+    } else {
+      els.completeSub.textContent = q.dividend + ' ÷ ' + q.divisor + ' = ' + q.quotient + ' … ' + q.remainder;
+    }
+    els.complete.classList.add('show');
+    setFeedback('', 'idle');
+    updateStepChrome();
+    renderGrid();
+    els.statCorrect.textContent = '答對 ' + state.sessionCorrect + ' 題';
+    beep(true);
+  }
+
+  function confirmAnswer() {
+    ensureAudio(); // user gesture — resume suspended AudioContext
+    if (state.completed || state.demoRunning) return;
+    const step = currentStep();
+    if (!step) return;
+    // blank (×) submits as empty
+    const value = entryIsBlank() ? '' : state.entry;
+    const result = ChuCore.validateStep(step, value);
+    if (result.ok) {
+      beep(true);
+      setFeedback('', 'idle');
+      state.revealedAnswer = null;
+      state.stepIndex += 1;
+      setEntry('');
+      if (state.stepIndex >= state.question.steps.length) {
+        finishQuestion();
+      } else {
+        renderAll();
+      }
+    } else {
+      beep(false);
+      setFeedback(result.feedback, 'bad');
+      renderGrid();
+    }
+  }
+
+  function doHelp() {
+    if (state.completed || state.demoRunning) return;
+    const step = currentStep();
+    if (!step) return;
+    const h = ChuCore.getStepEquation(step);
+    state.sessionHelp += 1;
+    state.revealedAnswer = null;
+    // Do NOT autofill — student still types the answer
+    setFeedback(h.equation, 'help');
+    els.statHelp.textContent = '幫助 ' + state.sessionHelp + ' 次';
+  }
+
+  async function runDemo() {
+    if (state.demoRunning) return;
+    state.demoRunning = true;
+    newQuestion(state.difficulty);
+    await sleep(500);
+    while (!state.completed && state.demoRunning) {
+      const step = currentStep();
+      if (!step) break;
+      setEntry(String(step.expected));
+      renderGrid();
+      await sleep(700);
+      state.stepIndex += 1;
+      setEntry('');
+      if (state.stepIndex >= state.question.steps.length) {
+        finishQuestion();
+        break;
+      }
+      renderAll();
+      await sleep(280);
+    }
+    state.demoRunning = false;
+  }
+
+  function sleep(ms) {
+    return new Promise((r) => setTimeout(r, ms));
+  }
+
+  function showBootError(msg) {
+    try {
+      var el = document.getElementById('bootError');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'bootError';
+        el.style.cssText = 'margin:8px 12px;padding:10px 12px;border-radius:10px;background:#ffebee;color:#b71c1c;font-weight:700;font-size:14px;';
+        document.body.insertBefore(el, document.body.firstChild);
+      }
+      el.hidden = false;
+      el.textContent = msg;
+    } catch (_) {}
+  }
+
+  function on(id, evt, fn) {
+    var el = $(id);
+    if (!el) {
+      showBootError('找不到元件 #' + id);
+      return;
+    }
+    el.addEventListener(evt, fn);
+  }
+
+  function bindUI() {
+    document.querySelectorAll('.diff-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.diff-btn').forEach(function (b) {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        newQuestion(btn.dataset.diff);
+      });
+    });
+    on('newBtn', 'click', function () { newQuestion(); });
+    on('againBtn', 'click', function () { newQuestion(); });
+    on('confirmBtn', 'click', confirmAnswer);
+    on('helpBtn', 'click', doHelp);
+    on('demoBtn', 'click', function () { runDemo(); });
+    on('muteBtn', 'click', function () {
+      state.muted = !state.muted;
+      if (els.muteBtn) els.muteBtn.textContent = state.muted ? '🔇' : '🔊';
+      if (!state.muted) ensureAudio();
+    });
+    if (els.keypad) {
+      els.keypad.addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-key]');
+        if (!btn) return;
+        ensureAudio();
+        pressKey(btn.getAttribute('data-key'));
+      });
+    } else {
+      showBootError('找不到數字鍵盤 #keypad');
+    }
+  }
+
+  function boot() {
+    try {
+      if (typeof ChuCore === 'undefined' || !ChuCore.generateQuestion) {
+        showBootError('ChuCore 未載入，無法出題。請重新整理或改用 Safari / Chrome 開啟。');
+        return;
+      }
+      // Re-resolve DOM nodes (safe if script moved)
+      els.grid = $('gridPaper') || els.grid;
+      els.problem = $('problemText') || els.problem;
+      els.progress = $('progressText') || els.progress;
+      els.display = $('answerDisplay') || els.display;
+      els.keypad = $('keypad') || els.keypad;
+      els.feedback = $('feedback') || els.feedback;
+      els.stepTag = $('stepTag') || els.stepTag;
+      els.stepPrompt = $('stepPrompt') || els.stepPrompt;
+      els.complete = $('completeBanner') || els.complete;
+      els.completeTitle = $('completeTitle') || els.completeTitle;
+      els.completeSub = $('completeSub') || els.completeSub;
+      els.statCorrect = $('statCorrect') || els.statCorrect;
+      els.statHelp = $('statHelp') || els.statHelp;
+      els.muteBtn = $('muteBtn') || els.muteBtn;
+
+      bindUI();
+
+      window.__chuApp = {
+        get state() { return state; },
+        newQuestion: newQuestion,
+        confirmAnswer: confirmAnswer,
+        doHelp: doHelp,
+        currentStep: currentStep,
+        renderAll: renderAll,
+        buildGridModel: buildGridModel,
+        pressKey: pressKey,
+        setEntry: setEntry,
+        ChuCore: ChuCore,
+      };
+
+      newQuestion('basic');
+
+      // Prove equation filled; if not, force fallback once more
+      var pt = els.problem && els.problem.textContent;
+      if (!pt || pt.indexOf('—') !== -1) {
+        state.question = ChuCore.buildTrace(84, 4);
+        state.question.difficulty = 'basic';
+        state.stepIndex = 0;
+        state.completed = false;
+        renderAll();
+        pt = els.problem && els.problem.textContent;
+      }
+      if (!pt || pt.indexOf('—') !== -1) {
+        showBootError('出題失敗：畫面仍是 — ÷ —。請截圖錯誤訊息給老師。');
+      } else {
+        var err = document.getElementById('bootError');
+        if (err) err.hidden = true;
+      }
+    } catch (e) {
+      console.error(e);
+      showBootError('啟動錯誤：' + (e && e.message ? e.message : String(e)));
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+
+</script>
+</body>
+</html>
