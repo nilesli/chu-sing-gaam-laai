@@ -77,7 +77,16 @@ h1 { margin: 0; font-size: clamp(1.25rem, 3.5vw, 1.75rem); font-weight: 800; }
   background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
   padding: 14px 14px 16px;
 }
-.card h2 { margin: 0 0 10px; font-size: 1rem; }
+.card h2 { margin: 0; font-size: 1rem; }
+.input-heading {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 0 10px; flex-wrap: wrap;
+}
+.input-heading .tag {
+  display: inline-block; min-width: 2em; text-align: center;
+  border-radius: 8px; padding: 2px 8px; color: #fff; font-size: 14px;
+  font-weight: 800;
+}
 .problem-line {
   display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline;
   margin-bottom: 10px; font-size: 1.15rem; font-weight: 700;
@@ -203,10 +212,6 @@ h1 { margin: 0; font-size: clamp(1.25rem, 3.5vw, 1.75rem); font-weight: 800; }
 .input-label {
   font-weight: 800; font-size: 1.25rem; display: flex; align-items: center; gap: 8px;
 }
-.input-label .tag {
-  display: inline-block; min-width: 2em; text-align: center;
-  border-radius: 8px; padding: 2px 8px; color: #fff; font-size: 14px;
-}
 .tag.chu { background: var(--chu); }
 .tag.sing { background: var(--sing); color: #333; }
 .tag.gaam { background: var(--gaam); }
@@ -253,7 +258,8 @@ h1 { margin: 0; font-size: clamp(1.25rem, 3.5vw, 1.75rem); font-weight: 800; }
 }
 .keypad button.key-wide { grid-column: span 1; }
 @media (max-width: 480px) {
-  .keypad button { min-height: 52px; font-size: 1.4rem; }
+  .keypad { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .keypad button { min-height: 48px; font-size: 1.35rem; }
 }
 .hint-box {
   min-height: 0; border-radius: 12px; padding: 10px 12px;
@@ -339,12 +345,12 @@ h1 { margin: 0; font-size: clamp(1.25rem, 3.5vw, 1.75rem); font-weight: 800; }
     </section>
 
     <section class="card" aria-label="步驟輸入">
-      <h2>依序輸入</h2>
+      <div class="input-heading">
+        <h2>依序輸入</h2>
+        <span class="tag chu" id="stepTag">除</span>
+        <span id="stepPrompt" hidden></span>
+      </div>
       <div class="input-panel">
-        <div class="input-label" id="inputLabel">
-          <span class="tag chu" id="stepTag">除</span>
-          <span id="stepPrompt"></span>
-        </div>
         <div id="answerDisplay" class="answer-display border-chu is-blank" aria-live="polite">×</div>
         <div class="keypad" id="keypad" role="group" aria-label="數字鍵盤">
           <button type="button" data-key="1">1</button>
