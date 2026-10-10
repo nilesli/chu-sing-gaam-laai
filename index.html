@@ -248,15 +248,12 @@ h1 { margin: 0; font-size: clamp(1.25rem, 3.5vw, 1.75rem); font-weight: 800; }
 }
 .keypad button:active { transform: translateY(2px); box-shadow: 0 1px 0 #9fa8da; }
 .keypad button:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
-.keypad button.key-blank {
-  background: #eceff1; color: #546e7a; border-color: #b0bec5; box-shadow: 0 3px 0 #90a4ae;
-  font-size: 1.7rem;
-}
 .keypad button.key-del {
   background: #ffebee; color: #c62828; border-color: #ef9a9a; box-shadow: 0 3px 0 #e57373;
   font-size: 1.15rem;
 }
 .keypad button.key-wide { grid-column: span 1; }
+.keypad button.key-del { grid-column: span 2; }
 @media (max-width: 480px) {
   .keypad { grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .keypad button { min-height: 48px; font-size: 1.35rem; }
@@ -362,7 +359,6 @@ h1 { margin: 0; font-size: clamp(1.25rem, 3.5vw, 1.75rem); font-weight: 800; }
           <button type="button" data-key="7">7</button>
           <button type="button" data-key="8">8</button>
           <button type="button" data-key="9">9</button>
-          <button type="button" data-key="blank" class="key-blank" title="空白（沒有數字）">×</button>
           <button type="button" data-key="0">0</button>
           <button type="button" data-key="del" class="key-del" title="刪除">刪除</button>
         </div>
@@ -1230,7 +1226,7 @@ globalThis.ChuCore = ChuCore;
   function syncDisplay() {
     const step = currentStep();
     const blank = entryIsBlank();
-    // Keypad display shows × for blank; grid cells stay empty (no × glyph)
+    // Empty entry shows × placeholder; grid cells stay empty (no × glyph). Confirm empty or 0 for blank steps.
     els.display.textContent = blank ? '×' : state.entry;
     els.display.classList.toggle('is-blank', blank);
     // colour border by step
@@ -1259,11 +1255,7 @@ globalThis.ChuCore = ChuCore;
       else setEntry(state.entry.slice(0, -1));
       return;
     }
-    if (key === 'blank') {
-      setEntry(''); // blank / empty cell — display shows ×
-      return;
-    }
-    // digit 0-9
+    // digit 0-9 (no blank key: empty via 刪除, or type 0 for expected-0 steps)
     if (!/^[0-9]$/.test(key)) return;
     // single-digit steps: replace; multi-digit (sing/gaam): append up to 4
     const single = step.type === 'chu' || step.type === 'laai';
