@@ -284,6 +284,63 @@ h1 { margin: 0; font-size: clamp(1.25rem, 3.5vw, 1.75rem); font-weight: 800; }
   .diff-btn { padding: 8px 10px; font-size: 13px; }
 }
 
+
+/* ---- 查看成績 / 開始頁 / 老師頁（20261202d1）---- */
+.overlay-screen {
+  max-width: 980px; margin: 0 auto; padding: 16px 14px 40px;
+}
+.overlay-screen[hidden], #practice-app[hidden] { display: none !important; }
+.start-card, .teacher-card {
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 22px 22px 24px; max-width: 460px; margin: 24px auto 0;
+}
+.scores-card { max-width: 100%; }
+.start-card h1, .overlay-screen h2 { margin: 0 0 0.4rem; }
+.start-lead { color: var(--muted); margin: 0 0 1rem; }
+.start-card label, .teacher-card label { display: block; font-weight: 700; margin: 0 0 0.35rem; }
+.start-card input, .teacher-card input, .scores-toolbar input, .scores-toolbar select {
+  width: 100%; font: inherit; font-size: 1.1rem; padding: 10px 12px;
+  border: 2px solid #c5cae9; border-radius: 12px; margin-bottom: 0.75rem;
+}
+.start-error {
+  background: #ffebee; color: #b71c1c; border: 1px solid #ef9a9a;
+  padding: 8px 12px; border-radius: 10px; margin-bottom: 0.75rem; font-weight: 700;
+}
+.start-error[hidden] { display: none !important; }
+.start-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.start-links button, .linkish {
+  background: none; border: none; color: #1a237e; text-decoration: underline;
+  font: inherit; font-weight: 700; cursor: pointer; padding: 4px 4px; min-height: 40px;
+}
+.privacy-note {
+  font-size: 0.9rem; color: var(--muted); background: #e8eaf6;
+  padding: 10px 12px; border-radius: 12px; line-height: 1.5; margin: 0 0 12px;
+}
+.teacher-gate { max-width: 460px; margin: 0 auto; }
+.teacher-wrap, .scores-wrap { display: flex; flex-direction: column; gap: 12px; }
+.scores-toolbar, .teacher-toolbar {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px; align-items: end; background: var(--card); padding: 12px 14px;
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.scores-toolbar label, .teacher-toolbar label { margin: 0; font-size: 0.9rem; font-weight: 700; }
+.teacher-empty, .muted { color: var(--muted); }
+.teacher-table-wrap { overflow-x: auto; background: #fff; border-radius: 14px; box-shadow: var(--shadow); }
+.teacher-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.teacher-table th, .teacher-table td {
+  padding: 0.5rem 0.65rem; border-bottom: 1px solid #e0e0e0; text-align: left;
+}
+.teacher-table th { background: #e8eaf6; font-size: 0.82rem; }
+.teacher-status { min-height: 1.4em; color: var(--muted); font-size: 0.9rem; margin: 0; }
+.app-footer {
+  text-align: center; color: var(--muted); font-size: 0.8rem; padding: 8px 8px 0;
+}
+.overlay-top {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+}
+.overlay-top h2 { margin: 0; }
+.sid-pill { background: #e8f5e9; color: #1b5e20; border-radius: 999px; padding: 4px 10px; font-weight: 700; font-size: 13px; }
+
 </style>
 </head>
 <body>
@@ -300,7 +357,82 @@ h1 { margin: 0; font-size: clamp(1.25rem, 3.5vw, 1.75rem); font-weight: 800; }
 
 
 
-<div class="app">
+
+<section id="screen-start" class="overlay-screen" aria-label="開始">
+  <div class="brand" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <span class="badge">Iu Shan</span>
+    <span class="badge badge-teacher">李文偉老師</span>
+  </div>
+  <div class="start-card">
+    <h1>除法練習</h1>
+    <p class="start-lead">依序練習除、乘、減、拉。請先輸入學號才開始。</p>
+    <label for="student-id">學號</label>
+    <input id="student-id" type="text" maxlength="12" placeholder="輸入學號（班內練習用）" autocomplete="off" enterkeyhint="done" />
+    <div id="start-error" class="start-error" hidden role="alert"></div>
+    <button type="button" id="btn-go" class="btn btn-primary" style="width:100%">開始練習</button>
+    <div class="start-links">
+      <button type="button" class="linkish" id="btn-scores">查看成績</button>
+      <button type="button" class="linkish" id="btn-teacher">老師查閱成績</button>
+    </div>
+  </div>
+  <p class="app-footer">v=20261202d1 · 完成後上載成績（離線暫存本機）</p>
+</section>
+
+<section id="screen-scores" class="overlay-screen" aria-label="查看成績" hidden>
+  <div class="overlay-top">
+    <button type="button" class="btn btn-ghost" id="btn-scores-back">← 返回</button>
+    <h2>查看成績</h2>
+  </div>
+  <div class="scores-wrap">
+    <div class="privacy-note">以下是這部裝置的本機紀錄。在學校做的練習，不會自動出現在家裏的裝置；清除瀏覽器資料亦會清走這些紀錄。</div>
+    <div class="scores-toolbar">
+      <label>篩選學號
+        <input id="scores-filter-sid" type="text" maxlength="12" placeholder="全部" autocomplete="off" />
+      </label>
+    </div>
+    <p id="scores-status" class="teacher-status" aria-live="polite"></p>
+    <div id="scores-table-host"></div>
+  </div>
+</section>
+
+<section id="screen-teacher" class="overlay-screen" aria-label="老師查閱成績" hidden>
+  <div class="overlay-top">
+    <button type="button" class="btn btn-ghost" id="btn-teacher-back">← 返回</button>
+    <h2>老師查閱成績</h2>
+  </div>
+  <div class="teacher-wrap">
+    <div id="teacher-gate" class="start-card teacher-gate">
+      <h3 style="margin:0 0 0.5rem">輸入老師代號</h3>
+      <p class="privacy-note">避免學生誤入改動紀錄。</p>
+      <label for="teacher-code">老師代號</label>
+      <input id="teacher-code" type="text" maxlength="40" autocomplete="off" />
+      <div id="teacher-gate-error" class="start-error" hidden role="alert"></div>
+      <button type="button" id="btn-teacher-enter" class="btn btn-primary" style="width:100%">進入報表</button>
+    </div>
+    <div id="teacher-panel" hidden>
+      <div class="privacy-note">完成每題後會把成績上載，老師頁會優先顯示雲端紀錄（與本機合併）。規則尚未上線或離線時，以下為本機紀錄。</div>
+      <div class="teacher-toolbar">
+        <label>篩選學號
+          <input id="filter-sid" type="text" maxlength="12" placeholder="全部" autocomplete="off" />
+        </label>
+        <label>難度
+          <select id="filter-diff">
+            <option value="">全部</option>
+            <option value="basic">基礎</option>
+            <option value="advanced">進階</option>
+            <option value="expert">高級</option>
+          </select>
+        </label>
+        <button type="button" id="btn-teacher-filter" class="btn btn-primary">篩選</button>
+      </div>
+      <p id="teacher-status" class="teacher-status" aria-live="polite"></p>
+      <div id="teacher-table-host"></div>
+    </div>
+  </div>
+</section>
+
+<div class="app" id="practice-app" hidden>
+
   <header class="topbar">
     <div class="brand">
       <span class="badge">Iu Shan</span>
@@ -308,8 +440,11 @@ h1 { margin: 0; font-size: clamp(1.25rem, 3.5vw, 1.75rem); font-weight: 800; }
       <h1>除法練習</h1>
     </div>
     <div class="stats">
+      <span class="stat-pill sid-pill" id="statSid">學號：—</span>
       <span class="stat-pill" id="statCorrect">答對 0 題</span>
       <span class="stat-pill" id="statHelp">幫助 0 次</span>
+      <button type="button" class="btn btn-ghost" id="btn-practice-scores">查看成績</button>
+      <button type="button" class="btn btn-ghost" id="btn-change-id">換學號</button>
       <button type="button" class="icon-btn" id="muteBtn" title="音效開關" aria-label="音效開關">🔊</button>
     </div>
   </header>
@@ -813,12 +948,16 @@ const ChuCore = {
 globalThis.ChuCore = ChuCore;
 
 </script>
+<script src="firebase-config.js"></script>
+<script src="cloud.js"></script>
 <script>
 /* global ChuCore */
 (function () {
   'use strict';
 
   const ASSETS = window.__CHU_ASSETS || {};
+
+  const VERSION = (window.ChuCloud && window.ChuCloud.VERSION) || '20261202d1';
 
   const state = {
     difficulty: 'basic',
@@ -831,6 +970,12 @@ globalThis.ChuCore = ChuCore;
     revealedAnswer: null,
     demoRunning: false,
     entry: '', // keypad buffer; '' = blank
+    studentId: '',
+    questionHelp: 0,
+    questionStartedAt: 0,
+    screen: 'start',
+    teacherUnlocked: false,
+    teacherCloud: [],
   };
 
   const $ = (id) => document.getElementById(id);
@@ -1327,6 +1472,188 @@ globalThis.ChuCore = ChuCore;
     if (els.statHelp) els.statHelp.textContent = '幫助 ' + state.sessionHelp + ' 次';
   }
 
+
+  function cloud() { return window.ChuCloud || null; }
+
+  function showAppScreen(name) {
+    const start = document.getElementById('screen-start');
+    const scores = document.getElementById('screen-scores');
+    const teacher = document.getElementById('screen-teacher');
+    const practice = document.getElementById('practice-app');
+    if (start) start.hidden = name !== 'start';
+    if (scores) scores.hidden = name !== 'scores';
+    if (teacher) teacher.hidden = name !== 'teacher';
+    if (practice) practice.hidden = name !== 'practice';
+    state.screen = name;
+    if (name === 'practice' && state.studentId) {
+      const sid = document.getElementById('statSid');
+      if (sid) sid.textContent = '學號：' + state.studentId;
+    }
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  function flashStartError(msg) {
+    const el = document.getElementById('start-error');
+    if (!el) return;
+    el.hidden = false;
+    el.textContent = msg;
+  }
+
+  function startPractice() {
+    const raw = (document.getElementById('student-id') || {}).value;
+    const c = cloud();
+    const checked = c && c.validateStudentId
+      ? c.validateStudentId(raw)
+      : (function () {
+          const value = String(raw || '').trim();
+          if (!value) return { ok: false, error: '請先輸入學號，才可以開始練習。' };
+          return { ok: true, value: value };
+        })();
+    if (!checked.ok) { flashStartError(checked.error); return false; }
+    const err = document.getElementById('start-error');
+    if (err) err.hidden = true;
+    state.studentId = checked.value;
+    if (c && c.setLastStudentId) c.setLastStudentId(checked.value);
+    showAppScreen('practice');
+    if (!state.question) newQuestion(state.difficulty);
+    else renderAll();
+    return true;
+  }
+
+  function openScores() {
+    const filter = document.getElementById('scores-filter-sid');
+    if (filter) filter.value = '';
+    showAppScreen('scores');
+    paintScores();
+  }
+
+  function paintScores() {
+    const c = cloud();
+    const host = document.getElementById('scores-table-host');
+    const status = document.getElementById('scores-status');
+    const all = c && c.allLocalRecords ? c.allLocalRecords() : [];
+    const sid = ((document.getElementById('scores-filter-sid') || {}).value) || '';
+    const list = c && c.filterRecords ? c.filterRecords(all, { studentId: sid }) : all;
+    if (host) host.innerHTML = c && c.renderTable ? c.renderTable(list) : '<p class="teacher-empty">未能載入本機紀錄。</p>';
+    if (status) status.textContent = '本機共 ' + all.length + ' 題，現正顯示 ' + list.length + ' 題。';
+  }
+
+  function leaveOverlay() {
+    if (state.studentId) showAppScreen('practice');
+    else showAppScreen('start');
+  }
+
+  function openTeacher() {
+    showAppScreen('teacher');
+    const gate = document.getElementById('teacher-gate');
+    const panel = document.getElementById('teacher-panel');
+    if (!state.teacherUnlocked) {
+      if (gate) gate.hidden = false;
+      if (panel) panel.hidden = true;
+    } else {
+      if (gate) gate.hidden = true;
+      if (panel) panel.hidden = false;
+      refreshTeacher();
+    }
+  }
+
+  function enterTeacher() {
+    const input = document.getElementById('teacher-code');
+    const c = cloud();
+    const ok = c && c.teacherCodeMatches ? c.teacherCodeMatches(input && input.value) : false;
+    const err = document.getElementById('teacher-gate-error');
+    if (!ok) {
+      if (err) { err.hidden = false; err.textContent = '老師代號不正確。'; }
+      return;
+    }
+    if (err) err.hidden = true;
+    state.teacherUnlocked = true;
+    const gate = document.getElementById('teacher-gate');
+    const panel = document.getElementById('teacher-panel');
+    if (gate) gate.hidden = true;
+    if (panel) panel.hidden = false;
+    refreshTeacher();
+  }
+
+  function currentTeacherFilters() {
+    return {
+      studentId: ((document.getElementById('filter-sid') || {}).value) || '',
+      difficulty: ((document.getElementById('filter-diff') || {}).value) || ''
+    };
+  }
+
+  function paintTeacher(records, cloudInfo) {
+    const c = cloud();
+    const all = records || [];
+    const list = c && c.filterRecords ? c.filterRecords(all, currentTeacherFilters()) : all;
+    const host = document.getElementById('teacher-table-host');
+    if (host) host.innerHTML = c && c.renderTable ? c.renderTable(list) : '';
+    const status = document.getElementById('teacher-status');
+    if (!status) return;
+    const localN = c && c.allLocalRecords ? c.allLocalRecords().length : 0;
+    const cloudN = ((cloudInfo && cloudInfo.records) || state.teacherCloud || []).length;
+    let msg = '顯示 ' + list.length + ' 題（合共 ' + all.length + ' 題';
+    if (cloudInfo && cloudInfo.source === 'cloud') msg += '：雲端 ' + cloudN + ' 題，本機 ' + localN + ' 題，已合併';
+    else if (cloudInfo && cloudInfo.error) msg += '。雲端讀取未成功，以下為本機紀錄';
+    else msg += '：本機 ' + localN + ' 題';
+    msg += '）。';
+    status.textContent = msg;
+  }
+
+  function refreshTeacher() {
+    const c = cloud();
+    const local = c && c.allLocalRecords ? c.allLocalRecords() : [];
+    const merge = (c && c.mergeRecords) ? c.mergeRecords : function (a, b) { return (a || []).concat(b || []); };
+    paintTeacher(merge(local, state.teacherCloud || []), {
+      source: state.teacherCloud && state.teacherCloud.length ? 'cloud' : 'local',
+      records: state.teacherCloud || []
+    });
+    if (!c || typeof c.loadRecords !== 'function') return;
+    c.loadRecords(400).then(function (res) {
+      state.teacherCloud = (res && res.records) || [];
+      paintTeacher(merge(c.allLocalRecords(), state.teacherCloud), res);
+    }).catch(function (err) {
+      paintTeacher(merge(c.allLocalRecords(), []), { source: 'none', records: [], error: String(err && err.message || 'load failed') });
+    });
+  }
+
+  function recordFinishedQuestion() {
+    if (state.demoRunning) return;
+    if (!state.studentId || !state.question) return;
+    const c = cloud();
+    const q = state.question;
+    let text;
+    if (q.remainder === 0) text = q.dividend + ' ÷ ' + q.divisor + ' = ' + q.quotient + '（除盡）';
+    else text = q.dividend + ' ÷ ' + q.divisor + ' = ' + q.quotient + ' … ' + q.remainder;
+    const rec = {
+      id: c && c.newId ? c.newId('c') : ('c' + Date.now()),
+      studentId: state.studentId,
+      difficulty: q.difficulty || state.difficulty,
+      dividend: q.dividend,
+      divisor: q.divisor,
+      quotient: q.quotient,
+      remainder: q.remainder,
+      helpCount: state.questionHelp || 0,
+      durationSec: Math.max(0, Math.round((Date.now() - (state.questionStartedAt || Date.now())) / 1000)),
+      questionText: text,
+      startedAt: new Date(state.questionStartedAt || Date.now()).toISOString(),
+      finishedAt: new Date().toISOString(),
+      appVersion: VERSION
+    };
+    if (c && typeof c.saveRecord === 'function') {
+      c.saveRecord(rec).catch(function (err) { console.warn('saveRecord failed', err); });
+    } else {
+      try {
+        const key = 'chu_sing_gaam_laai_v1';
+        const raw = localStorage.getItem(key);
+        const st = raw ? JSON.parse(raw) : { records: [] };
+        st.records = st.records || [];
+        st.records.push(rec);
+        localStorage.setItem(key, JSON.stringify(st));
+      } catch (e) {}
+    }
+  }
+
   function newQuestion(diff) {
     if (diff) state.difficulty = diff;
     try {
@@ -1344,6 +1671,8 @@ globalThis.ChuCore = ChuCore;
     state.completed = false;
     state.revealedAnswer = null;
     state.demoRunning = false;
+    state.questionHelp = 0;
+    state.questionStartedAt = Date.now();
     if (els.complete) els.complete.classList.remove('show');
     setEntry('');
     setFeedback('', 'idle');
@@ -1367,6 +1696,7 @@ globalThis.ChuCore = ChuCore;
     renderGrid();
     els.statCorrect.textContent = '答對 ' + state.sessionCorrect + ' 題';
     beep(true);
+    recordFinishedQuestion();
   }
 
   function confirmAnswer() {
@@ -1401,6 +1731,7 @@ globalThis.ChuCore = ChuCore;
     if (!step) return;
     const h = ChuCore.getStepEquation(step);
     state.sessionHelp += 1;
+    state.questionHelp = (state.questionHelp || 0) + 1;
     state.revealedAnswer = null;
     // Do NOT autofill — student still types the answer
     setFeedback(h.equation, 'help');
@@ -1479,6 +1810,33 @@ globalThis.ChuCore = ChuCore;
       if (els.muteBtn) els.muteBtn.textContent = state.muted ? '🔇' : '🔊';
       if (!state.muted) ensureAudio();
     });
+    function bindIf(id, evt, fn) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener(evt, fn);
+    }
+    bindIf('btn-go', 'click', startPractice);
+    bindIf('student-id', 'keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); startPractice(); }
+    });
+    bindIf('btn-scores', 'click', openScores);
+    bindIf('btn-practice-scores', 'click', openScores);
+    bindIf('btn-scores-back', 'click', leaveOverlay);
+    bindIf('scores-filter-sid', 'input', paintScores);
+    bindIf('btn-teacher', 'click', openTeacher);
+    bindIf('btn-teacher-back', 'click', leaveOverlay);
+    bindIf('btn-teacher-enter', 'click', enterTeacher);
+    bindIf('teacher-code', 'keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); enterTeacher(); }
+    });
+    bindIf('btn-teacher-filter', 'click', refreshTeacher);
+    bindIf('filter-sid', 'input', refreshTeacher);
+    bindIf('filter-diff', 'change', refreshTeacher);
+    bindIf('btn-change-id', 'click', function () {
+      state.studentId = '';
+      showAppScreen('start');
+      var input = document.getElementById('student-id');
+      if (input) input.focus();
+    });
     if (els.keypad) {
       els.keypad.addEventListener('click', function (e) {
         var btn = e.target.closest('button[data-key]');
@@ -1526,25 +1884,27 @@ globalThis.ChuCore = ChuCore;
         pressKey: pressKey,
         setEntry: setEntry,
         ChuCore: ChuCore,
+        startPractice: startPractice,
+        openScores: openScores,
+        openTeacher: openTeacher,
+        showAppScreen: showAppScreen,
+        VERSION: VERSION
       };
 
-      newQuestion('basic');
+      var c = cloud();
+      var last = c && c.loadState ? (c.loadState().lastStudentId || '') : '';
+      var sidInput = document.getElementById('student-id');
+      if (sidInput && last) sidInput.value = last;
 
-      // Prove equation filled; if not, force fallback once more
-      var pt = els.problem && els.problem.textContent;
-      if (!pt || pt.indexOf('—') !== -1) {
-        state.question = ChuCore.buildTrace(84, 4);
-        state.question.difficulty = 'basic';
-        state.stepIndex = 0;
-        state.completed = false;
-        renderAll();
-        pt = els.problem && els.problem.textContent;
-      }
-      if (!pt || pt.indexOf('—') !== -1) {
-        showBootError('出題失敗：畫面仍是 — ÷ —。請截圖錯誤訊息給老師。');
+      var wantTeacher = false;
+      try { wantTeacher = new URLSearchParams(location.search).get('teacher') === '1'; } catch (e) {}
+      if (wantTeacher) {
+        showAppScreen('teacher');
       } else {
-        var err = document.getElementById('bootError');
-        if (err) err.hidden = true;
+        showAppScreen('start');
+      }
+      if (c && typeof c.flushPending === 'function') {
+        c.flushPending().catch(function () {});
       }
     } catch (e) {
       console.error(e);
@@ -1558,7 +1918,6 @@ globalThis.ChuCore = ChuCore;
     boot();
   }
 })();
-
 </script>
 </body>
 </html>
